@@ -50,9 +50,9 @@ svg{width:100%;height:auto;display:block}
 .sec.even{fill:var(--s1)}.sec.odd{fill:var(--s2)}.sec.hov{fill:var(--hover)}
 .rim{fill:none;stroke:var(--line);stroke-width:6}
 .hub{fill:var(--bg);stroke:var(--line);stroke-width:5}
-.ln{font-size:17px;fill:var(--ink);pointer-events:none}
+.ln{font-size:19px;font-weight:600;fill:var(--ink);pointer-events:none}
 .hw{font-weight:700;fill:var(--hw)}
-.th{font-size:18px;font-weight:700;fill:var(--pick)}
+.th{font-size:20px;font-weight:700;fill:var(--pick)}
 .num{font-size:24px;font-weight:700;fill:var(--muted);pointer-events:none}
 #cnt{font-size:60px;font-weight:700;fill:var(--ink)}
 .sub{font-size:22px;fill:var(--muted)}
@@ -130,7 +130,7 @@ var SETS=[
 ["available","Two or three decades ago, little treatment was available.","มีให้ใช้, หาได้"],
 ["enable","Prosthetic limbs enable them to use their hands to eat, write, use a computer or even drive a car.","ทำให้สามารถ"]]}
 ];
-var N=10,A=36,R0=120,R1=480,TX=318,LW=38,LH=21;
+var N=10,A=36,R0=105,R1=480,TX=310,LW=34,LH=23;
 var $=function(i){return document.getElementById(i)},svg=$('wheel'),cur=0,placed,chips;
 function show(v){['home','game','result'].forEach(function(x){$(x).hidden=x!==v});window.scrollTo(0,0)}
 function pol(r,a){var t=a*Math.PI/180;return[500+r*Math.cos(t),500+r*Math.sin(t)]}
@@ -154,7 +154,7 @@ function txt(i){
   if(has)h+='<text class="ln th" x="'+TX+'" y="'+(((n-1)/2)*LH+7)+'" text-anchor="middle">= '+esc(SETS[cur].items[placed[i]][2])+'</text>';
   return'<g transform="translate(500 500) rotate('+(-90+i*A+A/2)+')"><g'+(flip?' transform="rotate(180 '+TX+' 0)"':'')+'>'+h+'</g></g>'}
 function sector(i){
-  var np=pol(142,-90+i*A+A/2);
+  var np=pol(126,-90+i*A+A/2);
   return'<path class="sec '+(i%2?'odd':'even')+'" d="'+path(i)+'"/>'+txt(i)+
   '<text class="num" x="'+np[0].toFixed(1)+'" y="'+(np[1]+8).toFixed(1)+'" text-anchor="middle">'+(i+1)+'</text>'}
 function redraw(i){$('s'+i).innerHTML=sector(i)}
