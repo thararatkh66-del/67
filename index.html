@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Word Wheel – Magnets & The Spinal Cord</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f6;--ink:#1d2733;--muted:#5b6876;--line:#4a5562;
+  --s1:#ffffff;--s2:#e6edf4;--hover:#fff3b0;
+  --ok:#b8e09a;--ok-ink:#2d5a16;--chip:#cfeab3;--chip-ink:#23401a;
+  --bad-ink:#a32a20;--hw:#c2410c;--pick:#1d5fa8;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141a21;--ink:#e8edf2;--muted:#9aa7b4;--line:#8b97a3;--s1:#1d252e;--s2:#252f3a;--hover:#5a5217;
+  --ok:#3d6b2a;--ok-ink:#d6f2bf;--chip:#3d6b2a;--chip-ink:#e3f6d3;--bad-ink:#ffb3ab;--hw:#ffa066;--pick:#8cc4ff}}
+:root[data-theme="dark"]{
+  --bg:#141a21;--ink:#e8edf2;--muted:#9aa7b4;--line:#8b97a3;--s1:#1d252e;--s2:#252f3a;--hover:#5a5217;
+  --ok:#3d6b2a;--ok-ink:#d6f2bf;--chip:#3d6b2a;--chip-ink:#e3f6d3;--bad-ink:#ffb3ab;--hw:#ffa066;--pick:#8cc4ff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Sarabun',system-ui,'Noto Sans Thai',sans-serif;min-height:100vh}
+h1{margin:0;font-size:1.6rem;font-weight:700}
+button{font:inherit;padding:6px 16px;border-radius:18px;border:1px solid var(--line);background:var(--s1);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:3px solid var(--hw);outline-offset:2px}
+button.go{background:var(--chip);color:var(--chip-ink);border-color:transparent;font-weight:700}
+/* home */
+#home{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:90vh;gap:10px;padding:16px;text-align:center}
+#home h1{font-size:2.4rem}
+#home p{margin:0 0 14px;color:var(--muted)}
+.picks{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
+.pick{background:var(--chip);color:var(--chip-ink);border:none;border-radius:34px 44px 38px 48px;padding:26px 40px;min-width:240px;font-size:1.5rem;font-weight:700;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.pick small{display:block;font-size:.95rem;font-weight:400;margin-top:4px}
+/* game */
+header.bar{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:4px 12px 2px}
+header.bar h1{font-size:1.05rem}
+header.bar span{color:var(--muted);font-size:.9rem}
+.stage{display:grid;grid-template-columns:minmax(70px,120px) minmax(0,min(calc(100vh - 54px),calc(100vw - 270px))) minmax(70px,120px);justify-content:center;gap:6px;align-items:center;margin:0 auto;padding:0 6px 4px}
+.col{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.chip{background:var(--chip);color:var(--chip-ink);border-radius:16px 20px 17px 22px;padding:7px 8px;font-weight:600;font-size:.82rem;line-height:1.25;text-align:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.chip.drag{opacity:.3}
+.chip.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%) scale(1.06);box-shadow:0 6px 16px rgba(0,0,0,.3);opacity:.95}
+svg{width:100%;height:auto;display:block}
+.sec{stroke:var(--line);stroke-width:3;stroke-linejoin:round;cursor:pointer}
+.sec.even{fill:var(--s1)}.sec.odd{fill:var(--s2)}.sec.hov{fill:var(--hover)}
+.rim{fill:none;stroke:var(--line);stroke-width:6}
+.hub{fill:var(--bg);stroke:var(--line);stroke-width:5}
+.ln{font-size:17px;fill:var(--ink);pointer-events:none}
+.hw{font-weight:700;fill:var(--hw)}
+.th{font-size:18px;font-weight:700;fill:var(--pick)}
+.num{font-size:24px;font-weight:700;fill:var(--muted);pointer-events:none}
+#cnt{font-size:60px;font-weight:700;fill:var(--ink)}
+.sub{font-size:22px;fill:var(--muted)}
+/* result */
+#result{max-width:760px;margin:0 auto;padding:18px 14px 40px}
+.score{text-align:center;margin-bottom:14px}
+.score b{display:block;font-size:3.4rem;line-height:1.1}
+.row{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.row .q{margin:0 0 6px;line-height:1.5}
+.row b.hw{color:var(--hw)}
+.row .a{font-weight:600;color:var(--ok-ink);background:var(--ok);display:inline-block;padding:2px 12px;border-radius:12px}
+.row .y{margin:6px 0 0;font-size:.95rem}
+.y.right{color:var(--ok-ink)}.y.wrong{color:var(--bad-ink)}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+@media (max-height:700px){
+  header.bar{padding:4px 12px 0}header.bar h1{font-size:1rem}
+  .stage{grid-template-columns:minmax(60px,100px) minmax(0,min(calc(100vh - 40px),calc(100vw - 210px))) minmax(60px,100px);gap:4px}
+  .col{gap:5px}.chip{padding:5px 6px;font-size:.7rem;border-radius:12px}
+}
+</style>
+</head>
+<body>
+<section id="home">
+  <h1>Word Wheel</h1>
+  <p>เลือกบทอ่าน แล้วลากความหมายของคำที่ไฮไลต์ไปวางในวงล้อ</p>
+  <div class="picks">
+    <button class="pick" data-set="0" type="button">Magnets<small>10 คำ</small></button>
+    <button class="pick" data-set="1" type="button">The Spinal Cord<small>10 คำ</small></button>
+  </div>
+</section>
+
+<section id="game" hidden>
+  <header class="bar">
+    <button id="back" type="button">← หน้าแรก</button>
+    <h1 id="gname"></h1>
+    <span>ลากความหมายไปวางในช่อง · แตะช่องที่วางแล้วเพื่อนำกลับ</span>
+    <button id="submit" class="go" type="button" disabled>ดูคะแนน</button>
+  </header>
+  <main class="stage">
+    <div class="col" id="left"></div>
+    <svg id="wheel" viewBox="0 0 1000 1000" role="img" aria-label="วงล้อประโยค 10 ช่อง"></svg>
+    <div class="col" id="right"></div>
+  </main>
+</section>
+
+<section id="result" hidden>
+  <div class="score"><h1 id="rname"></h1><b id="rscore"></b><span id="rmsg"></span></div>
+  <div id="rows"></div>
+  <div class="acts"><button id="again" class="go" type="button">เล่นอีกครั้ง</button><button id="home2" type="button">กลับหน้าแรก</button></div>
+</section>
+
+<script>
+var SETS=[
+{name:"Magnets",items:[
+["magnetic field","This magnetic field has many tiny electrons that all spin in the same direction.","สนามแม่เหล็ก"],
+["metal objects","This powerful electric field helps the magnet attract other metal objects like steel, iron or nickel.","วัตถุที่เป็นโลหะ"],
+["the building blocks","These spin around atoms which are the building blocks of all material.","หน่วยพื้นฐาน, ส่วนประกอบพื้นฐาน"],
+["a positive charge","When a magnet or object has more protons than electrons, it has a positive charge to it.","ประจุบวก"],
+["pole","Every magnet has both a north and south pole.","ขั้ว (แม่เหล็ก)"],
+["repel","If you try and push the south pole of one magnet toward the south pole of another magnet, they will repel each other and push away.","ผลักกัน"],
+["practical","The most practical use of a magnet is in a compass.","ใช้งานได้จริง"],
+["magnetic current","The magnetic current in the compass points a tiny iron needle to the north.","กระแสแม่เหล็ก"],
+["tape recorders","Without magnets, tape recorders, telephones and generator motors would not work.","เครื่องบันทึกเสียงแบบเทป"],
+["discovery","Although magnets are a small discovery, they allow us to use many machines that make our lives more convenient.","การค้นพบ"]]},
+{name:"The Spinal Cord",items:[
+["severely","Reeve severely damaged his spinal cord because he fell off a horse.","อย่างรุนแรง"],
+["torso","He was paralyzed from the neck down and could not move his arms, legs or torso.","ลำตัว"],
+["nerves","The nerves inside can get damaged.","เส้นประสาท"],
+["suffer","Athletes who play contact sports like football, rugby, hockey or basketball often suffer from sports-related injuries.","ประสบ, ทุกข์ทรมาน"],
+["vertebrae","If the vertebrae are seriously damaged, a person can lose all mobility in their body.","กระดูกสันหลัง"],
+["permanently","People might even end up in a wheelchair if the nerves going to their legs are permanently damaged.","อย่างถาวร"],
+["developed","Since their limbs do not have any sensation, it is difficult for them to know if a sore has developed.","เกิดขึ้น, พัฒนาขึ้น"],
+["able","Many of these people are able to lead productive, independent lives.","สามารถ"],
+["available","Two or three decades ago, little treatment was available.","มีให้ใช้, หาได้"],
+["enable","Prosthetic limbs enable them to use their hands to eat, write, use a computer or even drive a car.","ทำให้สามารถ"]]}
+];
+var N=10,A=36,R0=120,R1=480,TX=318,LW=38,LH=21;
+var $=function(i){return document.getElementById(i)},svg=$('wheel'),cur=0,placed,chips;
+function show(v){['home','game','result'].forEach(function(x){$(x).hidden=x!==v});window.scrollTo(0,0)}
+function pol(r,a){var t=a*Math.PI/180;return[500+r*Math.cos(t),500+r*Math.sin(t)]}
+function f(p){return p[0].toFixed(1)+' '+p[1].toFixed(1)}
+function path(i){var a0=-90+i*A,a1=a0+A;
+  return'M'+f(pol(R0,a0))+'L'+f(pol(R1,a0))+'A'+R1+' '+R1+' 0 0 1 '+f(pol(R1,a1))+'L'+f(pol(R0,a1))+'A'+R0+' '+R0+' 0 0 0 '+f(pol(R0,a0))+'Z'}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function nm(x){return x.replace(/[^A-Za-z]/g,'').toLowerCase()}
+function marks(s,p){var w=s.split(' ').map(nm),q=p.split(' ').map(nm),m={};
+  for(var i=0;i+q.length<=w.length;i++){var ok=true;for(var j=0;j<q.length;j++)if(w[i+j]!==q[j])ok=false;
+    if(ok){for(j=0;j<q.length;j++)m[i+j]=1;break}}return m}
+function wrap(w){var L=[],c=[],n=0;
+  w.forEach(function(x,k){if(n+x.length+1>LW&&c.length){L.push(c);c=[];n=0}c.push(k);n+=x.length+1});
+  if(c.length)L.push(c);return L}
+function txt(i){
+  var d=SETS[cur].items[i],w=d[1].split(' '),m=marks(d[1],d[0]),L=wrap(w),has=placed[i]!==null,n=L.length+(has?1:0),
+  mid=((-90+i*A+A/2)%360+360)%360,flip=mid>90&&mid<270,h='';
+  L.forEach(function(l,k){
+    h+='<text class="ln" x="'+TX+'" y="'+((k-(n-1)/2)*LH+6)+'" text-anchor="middle">'+
+    l.map(function(j){return m[j]?'<tspan class="hw">'+esc(w[j])+'</tspan>':esc(w[j])}).join(' ')+'</text>'});
+  if(has)h+='<text class="ln th" x="'+TX+'" y="'+(((n-1)/2)*LH+7)+'" text-anchor="middle">= '+esc(SETS[cur].items[placed[i]][2])+'</text>';
+  return'<g transform="translate(500 500) rotate('+(-90+i*A+A/2)+')"><g'+(flip?' transform="rotate(180 '+TX+' 0)"':'')+'>'+h+'</g></g>'}
+function sector(i){
+  var np=pol(142,-90+i*A+A/2);
+  return'<path class="sec '+(i%2?'odd':'even')+'" d="'+path(i)+'"/>'+txt(i)+
+  '<text class="num" x="'+np[0].toFixed(1)+'" y="'+(np[1]+8).toFixed(1)+'" text-anchor="middle">'+(i+1)+'</text>'}
+function redraw(i){$('s'+i).innerHTML=sector(i)}
+function update(){var c=placed.filter(function(x){return x!==null}).length;
+  $('cnt').textContent=c+'/'+N;$('submit').disabled=c<N}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function start(k){
+  cur=k;placed=[];chips={};
+  for(var i=0;i<N;i++)placed.push(null);
+  $('gname').textContent=SETS[k].name;
+  var h='';for(i=0;i<N;i++)h+='<g id="s'+i+'">'+sector(i)+'</g>';
+  h+='<circle class="rim" cx="500" cy="500" r="'+R1+'"/><circle class="hub" cx="500" cy="500" r="'+(R0-8)+'"/>'+
+  '<text id="cnt" x="500" y="508" text-anchor="middle">0/10</text><text class="sub" x="500" y="548" text-anchor="middle">words</text>';
+  svg.innerHTML=h;
+  var L=$('left'),R=$('right');L.innerHTML='';R.innerHTML='';
+  shuffle(SETS[k].items.map(function(_,i){return i})).forEach(function(id,n){
+    var c=document.createElement('div');c.className='chip';c.textContent=SETS[k].items[id][2];c.dataset.id=id;
+    chips[id]=c;(n<5?L:R).appendChild(c);drag(c)});
+  update();show('game')}
+function hit(e){
+  var r=svg.getBoundingClientRect(),s=r.width/1000,dx=(e.clientX-r.left)/s-500,dy=(e.clientY-r.top)/s-500,d=Math.hypot(dx,dy);
+  if(d<R0||d>R1)return -1;
+  return Math.floor(((Math.atan2(dy,dx)*180/Math.PI+90+360)%360)/A)%N}
+var hov=-1;
+function setHov(i){if(i===hov)return;
+  var o=hov>=0&&document.querySelector('#s'+hov+' .sec');if(o)o.classList.remove('hov');
+  hov=i;if(i>=0&&placed[i]===null)document.querySelector('#s'+i+' .sec').classList.add('hov')}
+function drag(c){
+  var g=null;
+  function mv(e){g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';setHov(hit(e))}
+  c.addEventListener('pointerdown',function(e){
+    e.preventDefault();c.setPointerCapture(e.pointerId);
+    g=c.cloneNode(true);g.classList.add('ghost');g.style.width=c.offsetWidth+'px';document.body.appendChild(g);
+    c.classList.add('drag');mv(e)});
+  c.addEventListener('pointermove',function(e){if(g)mv(e)});
+  function end(e,cancel){
+    if(!g)return;
+    var i=cancel?-1:hit(e);g.remove();g=null;setHov(-1);c.classList.remove('drag');
+    if(i<0||placed[i]!==null)return;
+    placed[i]=+c.dataset.id;c.hidden=true;redraw(i);update()}
+  c.addEventListener('pointerup',function(e){end(e,false)});
+  c.addEventListener('pointercancel',function(e){end(e,true)})}
+svg.addEventListener('click',function(e){
+  var i=hit(e);if(i<0||placed[i]===null)return;
+  chips[placed[i]].hidden=false;placed[i]=null;redraw(i);update()});
+function hl(i){var d=SETS[cur].items[i],w=d[1].split(' '),m=marks(d[1],d[0]);
+  return w.map(function(x,k){return m[k]?'<b class="hw">'+esc(x)+'</b>':esc(x)}).join(' ')}
+function finish(){
+  var it=SETS[cur].items,sc=0,h='';
+  placed.forEach(function(p,i){
+    var ok=p===i;if(ok)sc++;
+    h+='<div class="row"><p class="q">'+(i+1)+'. '+hl(i)+'</p><span class="a">เฉลย: '+esc(it[i][2])+'</span>'+
+    '<p class="y '+(ok?'right':'wrong')+'">'+(ok?'✓ ตอบถูก':'✗ คำตอบของคุณ: '+esc(it[p][2]))+'</p></div>'});
+  $('rname').textContent=SETS[cur].name;$('rscore').textContent=sc+' / '+N;
+  $('rmsg').textContent=sc===N?'เก่งมาก! ถูกครบทุกข้อ':sc>=7?'ทำได้ดีมาก':'ลองอีกครั้งเพื่อทบทวนคำศัพท์';
+  $('rows').innerHTML=h;show('result')}
+document.querySelectorAll('.pick').forEach(function(b){b.addEventListener('click',function(){start(+b.dataset.set)})});
+$('back').addEventListener('click',function(){show('home')});
+$('home2').addEventListener('click',function(){show('home')});
+$('again').addEventListener('click',function(){start(cur)});
+$('submit').addEventListener('click',finish);
+</script>
+</body>
+</html>
