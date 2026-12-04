@@ -90,6 +90,7 @@ svg{width:100%;height:auto;display:block}
     <h1 id="gname"></h1>
     <span>ลากความหมายไปวางในช่อง · แตะช่องที่วางแล้วเพื่อนำกลับ</span>
     <button id="submit" class="go" type="button" disabled>ดูคะแนน</button>
+    <button id="fs" type="button">⛶ เต็มจอ</button>
   </header>
   <main class="stage">
     <div class="col" id="left"></div>
@@ -210,11 +211,19 @@ function finish(){
   $('rname').textContent=SETS[cur].name;$('rscore').textContent=sc+' / '+N;
   $('rmsg').textContent=sc===N?'เก่งมาก! ถูกครบทุกข้อ':sc>=7?'ทำได้ดีมาก':'ลองอีกครั้งเพื่อทบทวนคำศัพท์';
   $('rows').innerHTML=h;show('result')}
-document.querySelectorAll('.pick').forEach(function(b){b.addEventListener('click',function(){start(+b.dataset.set)})});
+document.querySelectorAll('.pick').forEach(function(b){b.addEventListener('click',function(){goFull(true);start(+b.dataset.set)})});
 $('back').addEventListener('click',function(){show('home')});
 $('home2').addEventListener('click',function(){show('home')});
 $('again').addEventListener('click',function(){start(cur)});
 $('submit').addEventListener('click',finish);
+function goFull(on){
+  var d=document,e=d.documentElement,isF=d.fullscreenElement||d.webkitFullscreenElement;
+  try{
+    if(on&&!isF){var p=(e.requestFullscreen||e.webkitRequestFullscreen).call(e);
+      if(p&&p.then)p.then(function(){try{screen.orientation.lock('landscape').catch(function(){})}catch(x){}}).catch(function(){})}
+    else if(!on&&isF){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}
+  }catch(x){}}
+$('fs').addEventListener('click',function(){goFull(!(document.fullscreenElement||document.webkitFullscreenElement))});
 </script>
 </body>
 </html>
